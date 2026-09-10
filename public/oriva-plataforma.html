@@ -226,6 +226,11 @@ tbody tr:hover{background:#fafafb}
 .content-toolbar select,.content-toolbar input{height:40px;border:1px solid var(--cinza-borda);background:#fff;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:var(--preto)}
 .content-toolbar select:focus,.content-toolbar input:focus{outline:none;border-color:var(--roxo);box-shadow:0 0 0 3px var(--roxo-claro)}
 .content-toolbar .grow{flex:1}
+.content-publication-tabs{display:flex;gap:8px;margin-bottom:12px;padding:4px;background:#f5f5f7;border:1px solid var(--cinza-borda);border-radius:13px;width:max-content;max-width:100%}
+.content-publication-tab{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 13px;border-radius:9px;color:var(--cinza-texto);font-size:12px;font-weight:800}
+.content-publication-tab b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#e5e7eb;color:#4b5563;font-size:10px}
+.content-publication-tab.active{background:#fff;color:var(--roxo-escuro);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.content-publication-tab.active b{background:var(--roxo-claro);color:var(--roxo)}
 .view-switch{display:flex;background:#fff;border:1px solid var(--cinza-borda);border-radius:10px;padding:3px;gap:3px}
 .view-btn{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:700;color:var(--cinza-texto)}
 .view-btn.ativo{background:var(--roxo-claro);color:var(--roxo-escuro)}
@@ -369,6 +374,7 @@ footer .logo{transform:scale(.85)}
   .page-head{align-items:stretch;margin-bottom:18px}.page-title{font-size:23px;line-height:1.2}.page-desc{font-size:13px}.page-head>.btn{width:100%;justify-content:center}.page-head-actions{display:grid;grid-template-columns:1fr;width:100%}.page-head-actions .btn{width:100%}
   .btn{min-height:44px;justify-content:center}.card{padding:16px}.grid{gap:12px}.kpi-val{font-size:26px}.lista-item{align-items:flex-start;flex-wrap:wrap}.li-meta{text-align:left}.lista-item>.tag{margin-left:48px}
   .content-toolbar{align-items:stretch;gap:8px}.content-toolbar>*{flex:1 1 calc(50% - 8px);min-width:0}.content-toolbar .grow{flex-basis:100%}.content-toolbar select,.content-toolbar input{height:46px;font-size:16px}.view-switch{flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr)}.view-btn{min-height:42px}
+  .content-publication-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}.content-publication-tab{justify-content:center;min-width:0;padding:8px}.content-publication-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .posts-cal-head,.posts-cal-grid{display:none}.calendar-shell.mobile-list .posts-cal-head,.calendar-shell.mobile-list .posts-cal-grid{display:none}
   .form-grid,.detail-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.field input,.field select,.field textarea{font-size:16px;min-height:46px}.field textarea{min-height:104px}.modal-backdrop{padding:0;align-items:flex-end}.modal,.modal.modal-lg{width:100%;max-height:94dvh;border-radius:20px 20px 0 0}.modal-head{padding:15px 16px}.modal-head h2{font-size:17px}.modal-body{padding:16px}.modal-actions{position:sticky;bottom:0;z-index:3;background:#fff;margin:18px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px rgba(15,23,42,.06)}.modal-actions .btn{flex:1}.form-section{padding:14px;margin-bottom:12px}.ai-import-intro{padding:14px}.ai-import-safety,.ai-import-preview-summary,.ai-import-item-head{align-items:flex-start;flex-direction:column}.ai-import-source-grid textarea{min-height:260px}.ai-import-safe-stamp{white-space:normal}.ai-import-item{padding:13px}.ai-import-item-grid{grid-template-columns:1fr}.ai-import-badges{width:100%}.agenda-ai-import-banner{align-items:stretch;flex-direction:column;padding:15px}.agenda-ai-import-banner>.btn{width:100%}.agenda-ai-import-copy{align-items:flex-start}
   .post-list-card{grid-template-columns:54px 1fr}.post-preview-sm{width:54px;height:54px}.post-list-actions{grid-column:1/-1;text-align:left;align-items:flex-start}.release-badge{white-space:normal}
@@ -739,7 +745,7 @@ function paginaCarregando(titulo){
 </script>
 <script src="/auth-session.js"></script>
 <!-- Versão anterior registrada apenas para diagnóstico: content-calendar.js?v=20260821-3 -->
-<script src="/content-calendar.js?v=20260901-3"></script>
+<script src="/content-calendar.js?v=20260910-1"></script>
 <script src="/management.js?v=20260901-1"></script>
 <script src="/chat.js?v=20260820-1"></script>
 </body>

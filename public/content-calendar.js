@@ -18,6 +18,7 @@
     openAiImportAfterLoad: false,
     view: 'month',
     cursor: new Date(),
+    publicationGroup: 'active',
     filters: { status: '', content_type: '', social_network: '' }
   };
 
@@ -161,6 +162,14 @@
         ].join(''),
       '</div>',
       clientIntro,
+      '<div class="content-publication-tabs" role="group" aria-label="Separar conteúdos por publicação">',
+        '<button type="button" class="content-publication-tab active" data-publication-group="active" aria-pressed="true" onclick="changeContentPublicationGroup(\'active\')">',
+          '<span>A publicar</span><b data-publication-count="active">0</b>',
+        '</button>',
+        '<button type="button" class="content-publication-tab" data-publication-group="published" aria-pressed="false" onclick="changeContentPublicationGroup(\'published\')">',
+          '<span>Itens publicados</span><b data-publication-count="published">0</b>',
+        '</button>',
+      '</div>',
       '<div class="content-toolbar">',
         '<select id="company-filter" class="grow" aria-label="Empresa" onchange="changeContentCompany(this.value)"></select>',
         '<select id="status-filter" aria-label="Filtrar por situação" onchange="changeContentFilter(\'status\',this.value)">',
@@ -195,6 +204,7 @@
   function abrirConteudoAgenda(tenantId, postId) {
     contentState.tenantId = tenantId;
     contentState.pendingPostId = postId;
+    contentState.publicationGroup = 'active';
     contentState.filters = { status: '', content_type: '', social_network: '' };
     var actor = currentActor();
     irPara(actor.role === 'empresa_cliente' ? 'c-conteudo' : 'calendario-posts');
@@ -293,15 +303,51 @@
 
   function changeContentCompany(value) {
     contentState.tenantId = value;
+    contentState.publicationGroup = 'active';
     loadContentPosts();
   }
   window.changeContentCompany = changeContentCompany;
 
   function changeContentFilter(key, value) {
     contentState.filters[key] = value;
+    if (key === 'status' && value) {
+      contentState.publicationGroup = value === 'Publicado' ? 'published' : 'active';
+    }
     loadContentPosts();
   }
   window.changeContentFilter = changeContentFilter;
+
+  function isPublishedContent(post) {
+    return post && post.status === 'Publicado';
+  }
+
+  function visibleContentPosts() {
+    return contentState.posts.filter(function (post) {
+      return contentState.publicationGroup === 'published' ? isPublishedContent(post) : !isPublishedContent(post);
+    });
+  }
+
+  function syncContentPublicationTabs() {
+    var activeCount = contentState.posts.filter(function (post) { return !isPublishedContent(post); }).length;
+    var publishedCount = contentState.posts.filter(isPublishedContent).length;
+    document.querySelectorAll('[data-publication-group]').forEach(function (button) {
+      var selected = button.dataset.publicationGroup === contentState.publicationGroup;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-publication-count="active"]').forEach(function (element) { element.textContent = activeCount; });
+    document.querySelectorAll('[data-publication-count="published"]').forEach(function (element) { element.textContent = publishedCount; });
+  }
+
+  function changeContentPublicationGroup(group) {
+    contentState.publicationGroup = group === 'published' ? 'published' : 'active';
+    contentState.filters.status = '';
+    var statusFilter = document.getElementById('status-filter');
+    if (statusFilter) statusFilter.value = '';
+    syncContentPublicationTabs();
+    loadContentPosts();
+  }
+  window.changeContentPublicationGroup = changeContentPublicationGroup;
 
   async function loadContentPosts() {
     var area = document.getElementById('content-calendar-area');
@@ -333,6 +379,7 @@
         contentState.pendingPostId = '';
         var pendingPost = contentState.posts.find(function (post) { return post.id === pendingId; });
         if (pendingPost) {
+          contentState.publicationGroup = isPublishedContent(pendingPost) ? 'published' : 'active';
           contentState.cursor = parseDate(pendingPost.scheduledDate);
           renderContentCalendar();
           window.setTimeout(function () { openContentDetails(pendingId); }, 0);
@@ -389,6 +436,15 @@
   window.goToday = goToday;
 
   function emptyState() {
+    if (contentState.publicationGroup === 'published') {
+      return [
+        '<div class="empty-state">',
+          '<div class="empty-icon">✓</div>',
+          '<h3>Nenhum item publicado ainda.</h3>',
+          '<p>Quando um conteúdo receber o status Publicado, ele ficará guardado aqui.</p>',
+        '</div>'
+      ].join('');
+    }
     var title = contentState.clientMode ? 'Nenhum conteúdo programado ainda.' : contentState.restrictedMode ? 'Nenhum conteúdo desta empresa foi atribuído a você.' : 'Essa empresa ainda não possui conteúdos programados.';
     var description = contentState.clientMode ? 'As demandas programadas aparecerão aqui. A arte e a legenda serão exibidas somente depois da liberação da equipe.' : contentState.restrictedMode ? 'Você verá aqui somente os conteúdos que estiverem sob sua responsabilidade.' : 'Cadastre o planejamento da semana ou do mês para começar.';
     return [
@@ -404,7 +460,8 @@
   function renderContentCalendar() {
     var area = document.getElementById('content-calendar-area');
     if (!area) return;
-    if (!contentState.posts.length) {
+    syncContentPublicationTabs();
+    if (!visibleContentPosts().length) {
       area.innerHTML = emptyState();
       return;
     }
@@ -452,6 +509,7 @@
   }
 
   function renderMonth() {
+    var visiblePosts = visibleContentPosts();
     var cursor = contentState.cursor;
     var year = cursor.getFullYear();
     var month = cursor.getMonth();
@@ -463,7 +521,7 @@
       var date = new Date(start);
       date.setDate(start.getDate() + index);
       var key = dateKey(date);
-      var dayPosts = contentState.posts.filter(function (post) { return post.scheduledDate === key; });
+      var dayPosts = visiblePosts.filter(function (post) { return post.scheduledDate === key; });
       cells += [
         '<div class="posts-day ' + (date.getMonth() !== month ? 'out-month ' : '') + (key === today ? 'today' : '') + '">',
           '<div class="posts-day-num">' + date.getDate() + '</div>',
@@ -491,6 +549,7 @@
   }
 
   function renderWeek() {
+    var visiblePosts = visibleContentPosts();
     var start = weekStart(contentState.cursor);
     var end = new Date(start);
     end.setDate(start.getDate() + 6);
@@ -499,7 +558,7 @@
       var date = new Date(start);
       date.setDate(start.getDate() + index);
       var key = dateKey(date);
-      var posts = contentState.posts.filter(function (post) { return post.scheduledDate === key; });
+      var posts = visiblePosts.filter(function (post) { return post.scheduledDate === key; });
       days += [
         '<div class="week-day">',
           '<div class="week-day-head"><span>' + date.toLocaleDateString('pt-BR', { weekday: 'short' }) + '</span><b>' + date.getDate() + '</b></div>',
@@ -531,8 +590,9 @@
   }
 
   function renderList() {
-    var sorted = contentState.posts.slice().sort(function (a, b) {
-      return (a.scheduledDate + a.scheduledTime).localeCompare(b.scheduledDate + b.scheduledTime);
+    var sorted = visibleContentPosts().sort(function (a, b) {
+      var direction = contentState.publicationGroup === 'published' ? -1 : 1;
+      return direction * (a.scheduledDate + a.scheduledTime).localeCompare(b.scheduledDate + b.scheduledTime);
     });
     var cards = sorted.map(function (post) {
       var color = statusColors[post.status] || '#7c3aed';
@@ -547,7 +607,9 @@
         '</button>'
       ].join('');
     }).join('');
-    var listTitle = contentState.view === 'list' ? 'Próximos posts' : 'Conteúdos do calendário';
+    var listTitle = contentState.publicationGroup === 'published'
+      ? 'Itens publicados'
+      : contentState.view === 'list' ? 'Próximos posts' : 'Conteúdos a publicar';
     return '<div class="calendar-shell"><div class="calendar-titlebar"><div><h3>' + listTitle + '</h3><div class="page-desc">' +
       esc(companyName()) + ' · ' + sorted.length + ' conteúdos</div></div></div><div class="posts-list" style="padding:16px">' + cards + '</div></div>';
   }

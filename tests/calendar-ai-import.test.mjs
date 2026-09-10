@@ -74,6 +74,6 @@ test("calendar interface provides paste, preview, editing and explicit draft con
   assert.match(management, /openCalendarAiImportFromAgenda\(\)/);
   assert.match(html, /agenda-ai-import-banner/);
   assert.match(html, /ai-import-item-grid/);
-  assert.match(html, /content-calendar\.js\?v=20260901-3/);
+  assert.match(html, /content-calendar\.js\?v=20260910-1/);
   assert.match(html, /management\.js\?v=20260901-1/);
 });
